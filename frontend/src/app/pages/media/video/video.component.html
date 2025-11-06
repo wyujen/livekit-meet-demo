@@ -1,0 +1,8 @@
+<div class="video-wrap" [id]="'view-' + trackId()" [hidden]="isMuted()">
+    <video #videoElement [id]="track().sid"></video>
+</div>
+<div class="user-info" *ngIf="isMuted()">
+    <div class="user-photo" [ngStyle]="{ 'background-color': userColor }" *ngIf="isMuted()">
+        {{ photoName().charAt(0) || ''}}
+    </div>
+</div>

@@ -1,0 +1,40 @@
+@import '../../../../_custom-style/variables';
+
+.video-wrap{
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+video {
+  width: 100%;
+  height: 100%;  
+  // object-fit: cover; /* or contain，看你要滿版還是留黑邊 */
+  // display: block; /* 避免下方多出空白 */
+}
+
+.user-info {
+    width: 100%;
+    aspect-ratio: 16 / 9; 
+    background-color: #244065;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    overflow: hidden; // 防止內容溢出
+    position: relative;
+
+  .user-photo{
+    width: 72px;
+    height:  72px;
+    border-radius: 50%;;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    line-height: 150%;
+    color: $white;
+    background-color: papayawhip;
+  }
+}

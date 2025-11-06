@@ -1,0 +1,51 @@
+<div class="list-bg">
+
+  <div class="room-nav">
+    <div class="nav-header">
+      <h1>Conference</h1>
+    </div>
+    <div class="nav-switch">
+      <button routerLink="/room/list">Current Rooms</button>
+      <button routerLink="/room/list/history">History RoomList</button>
+      <button>refresh</button>
+    </div>
+    <div class="nav-content">
+      <div class="room-tag">
+        <div class="room-name">History Room</div>
+        <div class="room-btn">
+          <button (click)="setDrawerType('REPORT')">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M13.3053 29.722H26.6944V26.9445H13.3053V29.722ZM13.3053 22.7778H26.6944V19.9999H13.3053V22.7778ZM9.44442 36.6666C8.69442 36.6666 8.04387 36.3912 7.49275 35.8403C6.94192 35.2892 6.6665 34.6387 6.6665 33.8887V6.11117C6.6665 5.36117 6.94192 4.71061 7.49275 4.1595C8.04387 3.60867 8.69442 3.33325 9.44442 3.33325H23.9165L33.3332 12.7499V33.8887C33.3332 34.6387 33.0578 35.2892 32.5069 35.8403C31.9558 36.3912 31.3053 36.6666 30.5553 36.6666H9.44442ZM22.5278 14.0553H30.5553L22.5278 6.11117V14.0553Z"
+                fill="" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer">
+    <div [ngSwitch]="pageState.drawerType">
+      <div *ngSwitchCase="'DEFAULT'">default</div>
+      <app-report *ngSwitchCase="'REPORT'"></app-report>
+    </div>
+  </div>
+</div>
+
+
+<!-- <h3>------------開發用-------------</h3>
+<h3>drawer page</h3>
+
+
+<div [ngSwitch]="pageState.drawerType">
+    <div *ngSwitchCase="'DEFAULT'">default</div>
+    <app-report *ngSwitchCase="'REPORT'"></app-report>
+</div>
+
+<button (click)="setDrawerType('DEFAULT')">open default </button>
+<button (click)="setDrawerType('REPORT')">open report </button>
+
+<h3>router</h3>
+<button routerLink="/room/list">Current Rooms</button>
+<router-outlet></router-outlet> -->

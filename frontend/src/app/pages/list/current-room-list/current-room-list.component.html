@@ -1,0 +1,89 @@
+<div class="list-bg">
+
+  <div class="room-nav">
+      <div class="nav-header">
+        <h1>Conference</h1>
+        <button type="button" class="btn btn btn-light" (click)="setDrawerType('CREATE_ROOM')">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 15H11V11H15V9H11V5H9V9H5V11H9V15ZM10 20C8.61667 20 7.31667 19.7375 6.1 19.2125C4.88333 18.6875 3.825 17.975 2.925 17.075C2.025 16.175 1.3125 15.1167 0.7875 13.9C0.2625 12.6833 0 11.3833 0 10C0 8.61667 0.2625 7.31667 0.7875 6.1C1.3125 4.88333 2.025 3.825 2.925 2.925C3.825 2.025 4.88333 1.3125 6.1 0.7875C7.31667 0.2625 8.61667 0 10 0C11.3833 0 12.6833 0.2625 13.9 0.7875C15.1167 1.3125 16.175 2.025 17.075 2.925C17.975 3.825 18.6875 4.88333 19.2125 6.1C19.7375 7.31667 20 8.61667 20 10C20 11.3833 19.7375 12.6833 19.2125 13.9C18.6875 15.1167 17.975 16.175 17.075 17.075C16.175 17.975 15.1167 18.6875 13.9 19.2125C12.6833 19.7375 11.3833 20 10 20Z" fill="#2A3C59"/>
+            </svg>            
+            CreateRoom</button>
+      </div>
+      <div class="nav-switch">
+        <button routerLink="/room/list">Current Rooms</button>
+        <button routerLink="/room/list/history">History RoomList</button>
+        <button (click)="this.roomSS.refreshRoomList()">refresh</button>
+      </div>
+      <div class="nav-content">
+        <div class="room-tag" *ngFor="let room of this.roomSS.roomListSignal()">
+          <div class="room-name">{{ room?.metadata?.displayName }}</div>
+          <div class="room-btn">
+            <button (click)="openPrejoin(room)">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M33.6114 11.6666V8.05538H30.0002V5.27788H33.6114V1.66663H36.3889V5.27788H40.0002V8.05538H36.3889V11.6666H33.6114ZM26.0002 17.972C26.6482 17.972 27.1992 17.7452 27.6531 17.2916C28.1067 16.838 28.3335 16.287 28.3335 15.6387C28.3335 14.9907 28.1067 14.4398 27.6531 13.9862C27.1992 13.5323 26.6482 13.3054 26.0002 13.3054C25.3521 13.3054 24.8011 13.5323 24.3472 13.9862C23.8936 14.4398 23.6668 14.9907 23.6668 15.6387C23.6668 16.287 23.8936 16.838 24.3472 17.2916C24.8011 17.7452 25.3521 17.972 26.0002 17.972ZM14.0002 17.972C14.6482 17.972 15.1992 17.7452 15.6531 17.2916C16.1067 16.838 16.3335 16.287 16.3335 15.6387C16.3335 14.9907 16.1067 14.4398 15.6531 13.9862C15.1992 13.5323 14.6482 13.3054 14.0002 13.3054C13.3521 13.3054 12.8011 13.5323 12.3472 13.9862C11.8936 14.4398 11.6668 14.9907 11.6668 15.6387C11.6668 16.287 11.8936 16.838 12.3472 17.2916C12.8011 17.7452 13.3521 17.972 14.0002 17.972ZM20.0002 29.1387C21.8521 29.1387 23.5489 28.6318 25.0906 27.6179C26.6322 26.604 27.7503 25.2407 28.4447 23.5279H11.5556C12.2686 25.2407 13.3914 26.604 14.9239 27.6179C16.4561 28.6318 18.1482 29.1387 20.0002 29.1387ZM20.0077 36.6666C17.7068 36.6666 15.5447 36.2291 13.5214 35.3541C11.4981 34.4791 9.73169 33.287 8.22225 31.7779C6.71308 30.2684 5.521 28.502 4.646 26.4787C3.771 24.4554 3.3335 22.2933 3.3335 19.9925C3.3335 17.6919 3.77197 15.5277 4.64891 13.5C5.52558 11.4722 6.71558 9.70829 8.21891 8.20829C9.72197 6.70829 11.4895 5.52079 13.5214 4.64579C15.5536 3.77079 17.7132 3.33329 20.0002 3.33329C21.2463 3.33329 22.4491 3.46524 23.6085 3.72913C24.7677 3.99301 25.8797 4.36565 26.9447 4.84704V11.3887H30.2781V14.722H35.8056C36.0928 15.5723 36.3081 16.43 36.4514 17.295C36.595 18.16 36.6668 19.0616 36.6668 20C36.6668 22.2869 36.2293 24.4465 35.3543 26.4787C34.4793 28.5107 33.2918 30.2782 31.7918 31.7812C30.2918 33.2845 28.5279 34.4745 26.5002 35.3512C24.4724 36.2282 22.3082 36.6666 20.0077 36.6666Z" fill=""/>
+              </svg>                    
+            </button>
+            <button (click)="deleteRoom(room?.name)">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11.1386 35C10.3886 35 9.73817 34.7246 9.18734 34.1737C8.6365 33.6226 8.36109 32.9721 8.36109 32.2221V9.16667H6.6665V6.38875H14.6665V5H25.3332V6.38875H33.3332V9.16667H31.6386V32.2221C31.6386 32.9721 31.3632 33.6226 30.8123 34.1737C30.2615 34.7246 29.6111 35 28.8611 35H11.1386ZM15.1944 28.7221H17.9719V12.6388H15.1944V28.7221ZM22.0278 28.7221H24.8053V12.6388H22.0278V28.7221Z" fill=""/>
+                </svg>                                        
+            </button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <div class="drawer">
+    <div [ngSwitch]="pageState.drawerType">
+        <div class="default-info" *ngSwitchCase="'DEFAULT'">目前沒有任何房間</div>
+        <app-prejoin-settings *ngSwitchCase="'PREJOIN_SETTINGS'"></app-prejoin-settings>
+        <app-create-room *ngSwitchCase="'CREATE_ROOM'" (finished)="setDrawerType('DEFAULT')"></app-create-room>
+    </div>
+
+  </div>
+</div>
+
+<!-- 
+<button (click)="this.roomSS.refreshRoomList()">refresh</button>
+<button (click)="setDrawerType('CREATE_ROOM')">create room</button>
+<table>
+    <thead>
+        <tr>
+            <th>Room Name</th>
+            <th>join</th>
+            <th>delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let room of this.roomSS.roomListSignal()">
+            <td>{{ room?.metadata?.displayName }}</td>
+            <td>
+                <button (click)="openPrejoin(room)">Join</button>
+            </td>
+            <td>
+                <button (click)="deleteRoom(room?.name)">delete</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>-----drawer page-----</h3>
+<div [ngSwitch]="pageState.drawerType">
+    <div *ngSwitchCase="'DEFAULT'">default</div>
+    <app-prejoin-settings *ngSwitchCase="'PREJOIN_SETTINGS'"></app-prejoin-settings>
+    <app-create-room *ngSwitchCase="'CREATE_ROOM'" (finished)="setDrawerType('DEFAULT')"></app-create-room>
+</div>
+
+
+<h3>-------------開發用------------</h3>
+
+<button (click)="createRoom('testRoom')">fast Create</button>
+
+<h3>drawerType:{{pageState.drawerType}}</h3>
+<button (click)="setDrawerType('DEFAULT')">open default </button>
+<button (click)="setDrawerType('CREATE_ROOM')">open create_room </button>
+<button (click)="setDrawerType('PREJOIN_SETTINGS')">open prejoin </button>
+
+<h3>router</h3>
+<button routerLink="/room/detail">Room Detail</button>
+<router-outlet></router-outlet> -->

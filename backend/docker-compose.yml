@@ -1,0 +1,14 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wyujen/livekit-backend:1.0.8
+    container_name: livekit-backend
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    restart: unless-stopped

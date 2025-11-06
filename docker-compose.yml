@@ -1,0 +1,36 @@
+
+version: '3.9'
+
+services:
+  backend:
+    image: wyujen/livekit-backend:latest
+    container_name: livekit-backend
+    ports:
+      - '3000:3000'
+    environment:
+      - SERVER_PORT=3000
+      - LIVEKIT_API_KEY=1234567890
+      - LIVEKIT_API_SECRET=1234567890
+      - LIVEKIT_HOST=wss://123456789
+    networks:
+      - livekit-network
+    restart: unless-stopped
+
+  frontend:
+    image: wyujen/livekit-frontend:1.0.7
+    container_name: livekit-frontend
+    ports:
+      - '4200:80'
+    networks:
+      - livekit-network
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+    environment:
+      - API_URL=http://localhost:3000
+      - LIVEKIT_HOST=123456789
+
+networks:
+  livekit-network:
+    driver: bridge

@@ -1,0 +1,259 @@
+<div class="room-name">
+    <div class="text">
+        {{ this.roomSS.singleRoomSignal()?.metadata?.displayName}}
+    </div>
+</div>
+
+<div class="loading" *ngIf="pageState.state === 'LOADING'">
+    <h3>Loading...</h3>
+</div>
+
+<div class="room-container" *ngIf="pageState.state === 'MEETING'">
+    <div class="room-content" id="room">
+
+        <ng-container *ngIf="this.pageState.cardViewType === 'MANY'">
+            <div class="room-grid" id="layout-container" [ngClass]="{
+                'cols-1': totolCardCount() === 1,
+                'cols-2': totolCardCount() > 1 && totolCardCount() <= 4,
+                'cols-3': totolCardCount() > 4
+                }">
+
+
+                <div *ngFor="let remoteTrack of videoTrack(); trackBy: trackByTrackSid" class="user-video"
+                    (dblclick)="toggleCardType('ONE','REMOTE',remoteTrack)">
+                    <app-video [track]="remoteTrack.trackPublication.videoTrack!"
+                        [trackId]="remoteTrack.trackPublication.trackSid"
+                        [photoName]="remoteTrack.participant.name ?? ''"></app-video>
+                    <div class="tag">{{remoteTrack.participant.name}}</div>
+                </div>
+
+                <div *ngIf="this.localTrackSDKS.localCameraTrack()" class="user-video"
+                    (dblclick)="toggleCardType('ONE','LOCAL',this.localTrackSDKS.localCameraTrack())">
+                    <app-video [track]="this.localTrackSDKS.localCameraTrack()!" [trackId]="'camera'"
+                        [local]="true"></app-video>
+                    <div class="tag">{{this.userSetS.userStateSignal().name + '(You)'}}</div>
+                </div>
+
+
+                <div *ngIf="this.localTrackSDKS.localScreenTrack()" class="user-video"
+                    (dblclick)="toggleCardType('ONE','LOCAL',this.localTrackSDKS.localScreenTrack())">
+                    <app-video [track]="this.localTrackSDKS.localScreenTrack()!" [trackId]="'screen'"
+                        [local]="true"></app-video>
+                    <div class="tag">{{this.userSetS.userStateSignal().name + '(You)'}}</div>
+                </div>
+                <!-- 沒有畫面就顯示名字第一個字 -->
+                <div class="user-info" *ngFor="let user of noTrackMemberCard(); let i = index"
+                    (dblclick)="toggleCardType('ONE','NAME',user)">
+                    <div class="user-photo" [ngStyle]="{ 'background-color': userColors[i] }">
+                        {{ user.name?.charAt(0) || ''}}
+                    </div>
+                    <div class="tag">{{user.name}}</div>
+                </div>
+
+
+                <!-- <div *ngFor="let remoteTrack of this.remoteTrackSDKS.videoTrackListSignal(); trackBy: trackByTrackSid">
+                    <app-video [track]="remoteTrack.trackPublication.videoTrack!"
+                        [trackId]="remoteTrack.trackPublication.trackSid" [trackName]="remoteTrack.participant.name">
+                    </app-video>
+                </div> -->
+
+                <!-- <div *ngFor="let remoteTrack of this.remoteTrackSDKS.audioTrackListSignal(); trackBy: trackByTrackSid">
+                    <app-audio [track]="remoteTrack.trackPublication.audioTrack!" hidden></app-audio>
+                </div> -->
+            </div>
+        </ng-container>
+
+
+
+        <ng-container *ngIf="this.pageState.cardViewType === 'ONE'">
+            <div class="room-grid" id="layout-container" class='cols-1' (dblclick)="toggleCardType('MANY')">
+
+                <div class="user-video" *ngIf="this.pageState.oneCardType ==='REMOTE'">
+                    <app-video [track]="oneTrackCard().trackPublication.videoTrack!"
+                        [trackId]="oneTrackCard().trackPublication.trackSid"></app-video>
+                    <div class="tag">{{oneTrackCard().participant.name}}</div>
+                </div>
+
+                <div *ngIf="this.pageState.oneCardType ==='LOCAL'" class="user-video">
+                    <app-video [track]="oneTrackCard()" [trackId]="'local'" [local]="true"></app-video>
+                    <div class="tag">{{this.userSetS.userStateSignal().name + '(You)'}}</div>
+                </div>
+
+                <!-- 沒有畫面就顯示名字第一個字 -->
+                <div *ngIf="this.pageState.oneCardType ==='NAME'" class="user-info">
+                    <div class="user-photo" [ngStyle]="{ 'background-color': userColors[5] }">
+                        {{ oneTrackCard().name?.charAt(0) || ''}}
+                    </div>
+                    <div class="tag">{{oneTrackCard().name}}</div>
+                </div>
+
+            </div>
+        </ng-container>
+        <div *ngFor="let remoteTrack of this.remoteTrackSDKS.audioTrackListSignal(); trackBy: trackByTrackSid">
+            <app-audio [track]="remoteTrack.trackPublication.audioTrack!" hidden></app-audio>
+        </div>
+
+
+
+
+        <div class="caption">
+            <div *ngIf='this.pageState.isCCOn' class="text">
+                {{this.textTrackSDKS.screenTextListSignal()}}
+            </div>
+        </div>
+        <div class="setting-group">
+            <!-- micBtn -->
+            <button *ngIf='this.userSetS.userStateSignal().isMicOn' (click)="toggleMic()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M11.9994 14C11.1661 14 10.4577 13.7083 9.87439 13.125C9.29106 12.5417 8.99939 11.8333 8.99939 11V5C8.99939 4.16667 9.29106 3.45833 9.87439 2.875C10.4577 2.29167 11.1661 2 11.9994 2C12.8327 2 13.5411 2.29167 14.1244 2.875C14.7077 3.45833 14.9994 4.16667 14.9994 5V11C14.9994 11.8333 14.7077 12.5417 14.1244 13.125C13.5411 13.7083 12.8327 14 11.9994 14ZM10.9994 21V17.925C9.26606 17.6917 7.83272 16.9167 6.69939 15.6C5.56606 14.2833 4.99939 12.75 4.99939 11H6.99939C6.99939 12.3833 7.48689 13.5625 8.46189 14.5375C9.43689 15.5125 10.6161 16 11.9994 16C13.3827 16 14.5619 15.5125 15.5369 14.5375C16.5119 13.5625 16.9994 12.3833 16.9994 11H18.9994C18.9994 12.75 18.4327 14.2833 17.2994 15.6C16.1661 16.9167 14.7327 17.6917 12.9994 17.925V21H10.9994Z"
+                        fill="" />
+                </svg>
+            </button>
+            <button *ngIf='!this.userSetS.userStateSignal().isMicOn' class="disable" (click)="toggleMic()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M17.7494 14.95L16.2994 13.5C16.5327 13.1167 16.7077 12.7167 16.8244 12.3C16.9411 11.8833 16.9994 11.45 16.9994 11H18.9994C18.9994 11.7333 18.8911 12.4292 18.6744 13.0875C18.4577 13.7458 18.1494 14.3667 17.7494 14.95ZM14.7994 11.95L8.99941 6.15V5C8.99941 4.16667 9.29108 3.45833 9.87441 2.875C10.4577 2.29167 11.1661 2 11.9994 2C12.8327 2 13.5411 2.29167 14.1244 2.875C14.7077 3.45833 14.9994 4.16667 14.9994 5V11C14.9994 11.1833 14.9786 11.35 14.9369 11.5C14.8952 11.65 14.8494 11.8 14.7994 11.95ZM10.9994 21V17.9C9.26608 17.6667 7.83275 16.8958 6.69941 15.5875C5.56608 14.2792 4.99941 12.75 4.99941 11H6.99941C6.99941 12.3833 7.48691 13.5625 8.46191 14.5375C9.43691 15.5125 10.6161 16 11.9994 16C12.5661 16 13.1036 15.9125 13.6119 15.7375C14.1202 15.5625 14.5827 15.3167 14.9994 15L16.4244 16.425C15.9411 16.8083 15.4119 17.1292 14.8369 17.3875C14.2619 17.6458 13.6494 17.8167 12.9994 17.9V21H10.9994ZM19.7994 22.6L1.39941 4.2L2.79941 2.8L21.1994 21.2L19.7994 22.6Z"
+                        fill="" />
+                </svg>
+            </button>
+
+            <!-- voiceBtn -->
+
+            <!-- <button>
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14.1113 35H7.77792C7.02792 35 6.37736 34.7246 5.82625 34.1737C5.27542 33.6226 5 32.9721 5 32.2221V20C5 17.9167 5.39583 15.9653 6.1875 14.1458C6.97917 12.3264 8.04861 10.7431 9.39583 9.39583C10.7431 8.04861 12.3264 6.97917 14.1458 6.1875C15.9653 5.39583 17.9167 5 20 5C22.0833 5 24.0347 5.39583 25.8542 6.1875C27.6736 6.97917 29.2569 8.04861 30.6042 9.39583C31.9514 10.7431 33.0208 12.3264 33.8125 14.1458C34.6042 15.9653 35 17.9167 35 20V32.2221C35 32.9721 34.7246 33.6226 34.1737 34.1737C33.6226 34.7246 32.9721 35 32.2221 35H25.8888V22.3333H32.2221V20C32.2221 16.6019 31.0346 13.7154 28.6596 11.3404C26.2846 8.96542 23.3981 7.77792 20 7.77792C16.6019 7.77792 13.7154 8.96542 11.3404 11.3404C8.96542 13.7154 7.77792 16.6019 7.77792 20V22.3333H14.1113V35Z" fill=""/>
+                </svg> 
+            </button>
+            <button class="disable">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M35.7222 30.2915L25.4443 20.014H32.9443V17.5694C32.9443 14.1805 31.7592 11.2823 29.3889 8.8748C27.0186 6.46758 24.1482 5.26397 20.7777 5.26397C19.426 5.26397 18.1089 5.48842 16.8264 5.9373C15.5439 6.38647 14.3796 7.0323 13.3335 7.8748L11.3056 5.8748C12.5556 4.84703 13.9885 4.02536 15.6043 3.4098C17.2199 2.79397 18.9443 2.48605 20.7777 2.48605C22.8518 2.48605 24.7986 2.87953 26.6181 3.66647C28.4375 4.45369 30.0185 5.53244 31.361 6.90272C32.7038 8.273 33.7663 9.87258 34.5485 11.7015C35.331 13.5301 35.7222 15.4861 35.7222 17.5694V30.2915ZM20.7777 37.514V34.7361H32.2639L30.1806 32.6527H26.611V29.0831L9.79183 12.264C9.3935 13.0045 9.07864 13.8448 8.84725 14.7848C8.61586 15.7245 8.50016 16.6527 8.50016 17.5694V20.014H14.8335V32.6527H8.50016C7.75016 32.6527 7.09961 32.3773 6.5485 31.8265C5.99766 31.2754 5.72225 30.6248 5.72225 29.8748V17.5694C5.72225 16.1713 5.89586 14.838 6.24308 13.5694C6.5903 12.3008 7.06947 11.1573 7.68058 10.139L2.2085 4.68064L4.19433 2.70814L37.7918 36.3194V37.514H20.7777Z" fill=""/>
+                </svg>                
+            </button> -->
+
+            <!-- cameraBtn -->
+            <button *ngIf='this.userSetS.userStateSignal().isCameraOn' (click)="toggleCamera()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M3.99939 20C3.44939 20 2.97856 19.8042 2.58689 19.4125C2.19522 19.0208 1.99939 18.55 1.99939 18V6C1.99939 5.45 2.19522 4.97917 2.58689 4.5875C2.97856 4.19583 3.44939 4 3.99939 4H15.9994C16.5494 4 17.0202 4.19583 17.4119 4.5875C17.8036 4.97917 17.9994 5.45 17.9994 6V10.5L21.9994 6.5V17.5L17.9994 13.5V18C17.9994 18.55 17.8036 19.0208 17.4119 19.4125C17.0202 19.8042 16.5494 20 15.9994 20H3.99939Z"
+                        fill="" />
+                </svg>
+            </button>
+            <button *ngIf='!this.userSetS.userStateSignal().isCameraOn' class="disable" (click)="toggleCamera()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M21.9994 17.5L17.9994 13.5V15.175L6.82441 3.99999H15.9994C16.5494 3.99999 17.0202 4.19582 17.4119 4.58749C17.8036 4.97915 17.9994 5.44999 17.9994 5.99999V10.5L21.9994 6.49999V17.5ZM20.5494 23.35L0.649414 3.44999L2.04941 2.04999L21.9494 21.95L20.5494 23.35ZM3.99941 3.99999L17.9994 18C17.9994 18.55 17.8036 19.0208 17.4119 19.4125C17.0202 19.8042 16.5494 20 15.9994 20H3.99941C3.44941 20 2.97858 19.8042 2.58691 19.4125C2.19525 19.0208 1.99941 18.55 1.99941 18V5.99999C1.99941 5.44999 2.19525 4.97915 2.58691 4.58749C2.97858 4.19582 3.44941 3.99999 3.99941 3.99999Z"
+                        fill="" />
+                </svg>
+            </button>
+
+            <button class="active" [ngClass]="{ active: pageState.isCCOn }" (click)="toggleCC()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M4.99939 20C4.44939 20 3.97856 19.8042 3.58689 19.4125C3.19522 19.0208 2.99939 18.55 2.99939 18V6C2.99939 5.45 3.19522 4.97917 3.58689 4.5875C3.97856 4.19583 4.44939 4 4.99939 4H18.9994C19.5494 4 20.0202 4.19583 20.4119 4.5875C20.8036 4.97917 20.9994 5.45 20.9994 6V18C20.9994 18.55 20.8036 19.0208 20.4119 19.4125C20.0202 19.8042 19.5494 20 18.9994 20H4.99939ZM6.99939 15H9.99939C10.2827 15 10.5202 14.9042 10.7119 14.7125C10.9036 14.5208 10.9994 14.2833 10.9994 14V13H9.49939V13.5H7.49939V10.5H9.49939V11H10.9994V10C10.9994 9.71667 10.9036 9.47917 10.7119 9.2875C10.5202 9.09583 10.2827 9 9.99939 9H6.99939C6.71606 9 6.47856 9.09583 6.28689 9.2875C6.09522 9.47917 5.99939 9.71667 5.99939 10V14C5.99939 14.2833 6.09522 14.5208 6.28689 14.7125C6.47856 14.9042 6.71606 15 6.99939 15ZM13.9994 15H16.9994C17.2827 15 17.5202 14.9042 17.7119 14.7125C17.9036 14.5208 17.9994 14.2833 17.9994 14V13H16.4994V13.5H14.4994V10.5H16.4994V11H17.9994V10C17.9994 9.71667 17.9036 9.47917 17.7119 9.2875C17.5202 9.09583 17.2827 9 16.9994 9H13.9994C13.7161 9 13.4786 9.09583 13.2869 9.2875C13.0952 9.47917 12.9994 9.71667 12.9994 10V14C12.9994 14.2833 13.0952 14.5208 13.2869 14.7125C13.4786 14.9042 13.7161 15 13.9994 15Z"
+                        fill="" />
+                </svg>
+            </button>
+
+            <!-- <button class="active" [ngClass]="{ active: pageState.drawerType === 'CHAT' }" (click)="toggleChatDrawer()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M1.99939 22V4C1.99939 3.45 2.19522 2.97917 2.58689 2.5875C2.97856 2.19583 3.44939 2 3.99939 2H19.9994C20.5494 2 21.0202 2.19583 21.4119 2.5875C21.8036 2.97917 21.9994 3.45 21.9994 4V16C21.9994 16.55 21.8036 17.0208 21.4119 17.4125C21.0202 17.8042 20.5494 18 19.9994 18H5.99939L1.99939 22ZM5.99939 14H13.9994V12H5.99939V14ZM5.99939 11H17.9994V9H5.99939V11ZM5.99939 8H17.9994V6H5.99939V8Z"
+                        fill="" />
+                </svg>
+            </button> -->
+
+            <button class="active" [ngClass]="{ active: this.userSetS.userStateSignal().isScreenShare }"
+                (click)="toggleScreenShare()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M7.99939 14H9.99939V12C9.99939 11.7167 10.0952 11.4792 10.2869 11.2875C10.4786 11.0958 10.7161 11 10.9994 11H12.9994V13L15.9994 10L12.9994 7V9H10.9994C10.1661 9 9.45772 9.29167 8.87439 9.875C8.29106 10.4583 7.99939 11.1667 7.99939 12V14ZM3.99939 18C3.44939 18 2.97856 17.8042 2.58689 17.4125C2.19522 17.0208 1.99939 16.55 1.99939 16V5C1.99939 4.45 2.19522 3.97917 2.58689 3.5875C2.97856 3.19583 3.44939 3 3.99939 3H19.9994C20.5494 3 21.0202 3.19583 21.4119 3.5875C21.8036 3.97917 21.9994 4.45 21.9994 5V16C21.9994 16.55 21.8036 17.0208 21.4119 17.4125C21.0202 17.8042 20.5494 18 19.9994 18H3.99939ZM0.99939 21V19H22.9994V21H0.99939Z"
+                        fill="" />
+                </svg>
+            </button>
+
+
+            <button (click)="toggleSettingForm()" [ngClass]="{ active: pageState.isOpenSetting }">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M9.24934 22L8.84934 18.8C8.63267 18.7167 8.42851 18.6167 8.23684 18.5C8.04517 18.3833 7.85767 18.2583 7.67434 18.125L4.69934 19.375L1.94934 14.625L4.52434 12.675C4.50767 12.5583 4.49934 12.4458 4.49934 12.3375V11.6625C4.49934 11.5542 4.50767 11.4417 4.52434 11.325L1.94934 9.375L4.69934 4.625L7.67434 5.875C7.85767 5.74167 8.04934 5.61667 8.24934 5.5C8.44934 5.38333 8.64934 5.28333 8.84934 5.2L9.24934 2H14.7493L15.1493 5.2C15.366 5.28333 15.5702 5.38333 15.7618 5.5C15.9535 5.61667 16.141 5.74167 16.3243 5.875L19.2993 4.625L22.0493 9.375L19.4743 11.325C19.491 11.4417 19.4993 11.5542 19.4993 11.6625V12.3375C19.4993 12.4458 19.4827 12.5583 19.4493 12.675L22.0243 14.625L19.2743 19.375L16.3243 18.125C16.141 18.2583 15.9493 18.3833 15.7493 18.5C15.5493 18.6167 15.3493 18.7167 15.1493 18.8L14.7493 22H9.24934ZM12.0493 15.5C13.016 15.5 13.841 15.1583 14.5243 14.475C15.2077 13.7917 15.5493 12.9667 15.5493 12C15.5493 11.0333 15.2077 10.2083 14.5243 9.525C13.841 8.84167 13.016 8.5 12.0493 8.5C11.066 8.5 10.2368 8.84167 9.56184 9.525C8.88684 10.2083 8.54934 11.0333 8.54934 12C8.54934 12.9667 8.88684 13.7917 9.56184 14.475C10.2368 15.1583 11.066 15.5 12.0493 15.5Z"
+                        fill="" />
+                </svg>
+
+            </button>
+
+
+
+            <button class="leave" (click)="leaveRoom()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M11.9994 8C13.9661 8 15.9036 8.39583 17.8119 9.1875C19.7203 9.97917 21.4161 11.1667 22.8994 12.75C23.0994 12.95 23.1994 13.1833 23.1994 13.45C23.1994 13.7167 23.0994 13.95 22.8994 14.15L20.5994 16.4C20.4161 16.5833 20.2036 16.6833 19.9619 16.7C19.7203 16.7167 19.4994 16.65 19.2994 16.5L16.3994 14.3C16.2661 14.2 16.1661 14.0833 16.0994 13.95C16.0328 13.8167 15.9994 13.6667 15.9994 13.5V10.65C15.3661 10.45 14.7161 10.2917 14.0494 10.175C13.3828 10.0583 12.6994 10 11.9994 10C11.2994 10 10.6161 10.0583 9.94944 10.175C9.28277 10.2917 8.63277 10.45 7.99944 10.65V13.5C7.99944 13.6667 7.96611 13.8167 7.89944 13.95C7.83277 14.0833 7.73277 14.2 7.59944 14.3L4.69944 16.5C4.49944 16.65 4.27861 16.7167 4.03694 16.7C3.79527 16.6833 3.58277 16.5833 3.39944 16.4L1.09944 14.15C0.899438 13.95 0.799438 13.7167 0.799438 13.45C0.799438 13.1833 0.899438 12.95 1.09944 12.75C2.56611 11.1667 4.25777 9.97917 6.17444 9.1875C8.09111 8.39583 10.0328 8 11.9994 8Z"
+                        fill="" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div class="drawer" [ngSwitch]="pageState.drawerType">
+        <div class="switch">
+            <button [ngClass]="{ active: pageState.drawerType === 'MEMBER' }" (click)="setDrawerType('MEMBER')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M0.99939 20V17.2C0.99939 16.6333 1.14522 16.1125 1.43689 15.6375C1.72856 15.1625 2.11606 14.8 2.59939 14.55C3.63272 14.0333 4.68272 13.6458 5.74939 13.3875C6.81606 13.1292 7.89939 13 8.99939 13C10.0994 13 11.1827 13.1292 12.2494 13.3875C13.3161 13.6458 14.3661 14.0333 15.3994 14.55C15.8827 14.8 16.2702 15.1625 16.5619 15.6375C16.8536 16.1125 16.9994 16.6333 16.9994 17.2V20H0.99939ZM18.9994 20V17C18.9994 16.2667 18.7952 15.5625 18.3869 14.8875C17.9786 14.2125 17.3994 13.6333 16.6494 13.15C17.4994 13.25 18.2994 13.4208 19.0494 13.6625C19.7994 13.9042 20.4994 14.2 21.1494 14.55C21.7494 14.8833 22.2077 15.2542 22.5244 15.6625C22.8411 16.0708 22.9994 16.5167 22.9994 17V20H18.9994ZM8.99939 12C7.89939 12 6.95772 11.6083 6.17439 10.825C5.39106 10.0417 4.99939 9.1 4.99939 8C4.99939 6.9 5.39106 5.95833 6.17439 5.175C6.95772 4.39167 7.89939 4 8.99939 4C10.0994 4 11.0411 4.39167 11.8244 5.175C12.6077 5.95833 12.9994 6.9 12.9994 8C12.9994 9.1 12.6077 10.0417 11.8244 10.825C11.0411 11.6083 10.0994 12 8.99939 12ZM18.9994 8C18.9994 9.1 18.6077 10.0417 17.8244 10.825C17.0411 11.6083 16.0994 12 14.9994 12C14.8161 12 14.5827 11.9792 14.2994 11.9375C14.0161 11.8958 13.7827 11.85 13.5994 11.8C14.0494 11.2667 14.3952 10.675 14.6369 10.025C14.8786 9.375 14.9994 8.7 14.9994 8C14.9994 7.3 14.8786 6.625 14.6369 5.975C14.3952 5.325 14.0494 4.73333 13.5994 4.2C13.8327 4.11667 14.0661 4.0625 14.2994 4.0375C14.5327 4.0125 14.7661 4 14.9994 4C16.0994 4 17.0411 4.39167 17.8244 5.175C18.6077 5.95833 18.9994 6.9 18.9994 8Z"
+                        fill="" />
+                </svg>
+            </button>
+            <button [ngClass]="{ active: pageState.drawerType === 'CHAT' }" (click)="setDrawerType('CHAT')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M1.99939 22V4C1.99939 3.45 2.19522 2.97917 2.58689 2.5875C2.97856 2.19583 3.44939 2 3.99939 2H19.9994C20.5494 2 21.0202 2.19583 21.4119 2.5875C21.8036 2.97917 21.9994 3.45 21.9994 4V16C21.9994 16.55 21.8036 17.0208 21.4119 17.4125C21.0202 17.8042 20.5494 18 19.9994 18H5.99939L1.99939 22ZM5.99939 14H13.9994V12H5.99939V14ZM5.99939 11H17.9994V9H5.99939V11ZM5.99939 8H17.9994V6H5.99939V8Z"
+                        fill="" />
+                </svg>
+            </button>
+            <button [ngClass]="{ active: pageState.drawerType === 'TRANSLATE' }" (click)="setDrawerType('TRANSLATE')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M11.8994 22L16.4494 10H18.5494L23.0994 22H20.9994L19.9244 18.95H15.0744L13.9994 22H11.8994ZM3.99939 19L2.59939 17.6L7.64939 12.55C7.06606 11.9667 6.53689 11.3 6.06189 10.55C5.58689 9.8 5.14939 8.95 4.74939 8H6.84939C7.18272 8.65 7.51606 9.21667 7.84939 9.7C8.18272 10.1833 8.58272 10.6667 9.04939 11.15C9.59939 10.6 10.1702 9.82917 10.7619 8.8375C11.3536 7.84583 11.7994 6.9 12.0994 6H0.99939V4H7.99939V2H9.99939V4H16.9994V6H14.0994C13.7494 7.2 13.2244 8.43333 12.5244 9.7C11.8244 10.9667 11.1327 11.9333 10.4494 12.6L12.8494 15.05L12.0994 17.1L9.04939 13.975L3.99939 19ZM15.6994 17.2H19.2994L17.4994 12.1L15.6994 17.2Z"
+                        fill="" />
+                </svg>
+            </button>
+        </div>
+        <!-- <div *ngSwitchCase="'DEFAULT'">default</div> -->
+        <div class="drawer-content">
+            <app-member *ngSwitchCase="'MEMBER'"></app-member>
+            <app-chat *ngSwitchCase="'CHAT'"></app-chat>
+            <app-translate *ngSwitchCase="'TRANSLATE'"></app-translate>
+        </div>
+    </div>
+
+    <!-- <div *ngIf="pageState.isOpenSetting">
+            <label>設定頁面</label><br>
+            <label>使用語言</label>
+            <select [(ngModel)]="language">
+                <option [value]="'zh'">Chinese</option>
+                <option [value]="'en'">English</option>
+            </select><br>
+            <button (click)='setLanguage()'>完成</button>
+        </div> -->
+</div>
+<!-- <button (click)="test()">test</button> -->
+
+
+<!-- <div [ngSwitch]="pageState.drawerType">
+    <div *ngSwitchCase="'DEFAULT'">default</div>
+    <app-member *ngSwitchCase="'MEMBER'"></app-member>
+    <app-chat *ngSwitchCase="'CHAT'"></app-chat>
+</div> -->
+
+<!-- <h3>------------開發用-------------</h3>
+
+
+<h3>drawerType:{{pageState.drawerType}}</h3>
+<button (click)="setDrawerType('DEFAULT')">open default </button>
+<button (click)="setDrawerType('MEMBER')">open member </button>
+<button (click)="setDrawerType('CHAT')">open chat </button>
+
+
+<h3>router</h3>
+<button routerLink="/room/list">Current Room list</button>
+<button routerLink="/room/list/history">History Room list</button>
+<router-outlet></router-outlet> -->

@@ -1,0 +1,48 @@
+<!-- <h3>current member list</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>member Name</th>
+                <th>delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                {{this.userSetS.userStateSignal().name + ' (You)'}}
+            </tr>
+            <tr *ngFor="let member of this.memberTrackSDKS.memberListSignal()">
+                <td>{{ member.name }}</td>
+                <td>
+                    <button (click)="kick(member)">kick</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button (click)="test()">member testtttttttt</button> -->
+
+<!-- <h3>------開發in member drawer------</h3>
+<button (click)="test()">test</button>
+<h3>------開發in member drawer------</h3> -->
+
+<div class="user-group">
+    <div class="user-card">
+        <div class="user">
+            <div class="photo">{{this.userSetS.userStateSignal().name.charAt(0) || '' }}</div>
+            <div class="name">{{this.userSetS.userStateSignal().name + ' (You)'}}</div>
+        </div>
+    </div>
+
+    <div class="user-card" *ngFor="let member of this.memberTrackSDKS.memberListSignal()">
+        <div class="user">
+            <div class="photo">{{ member?.name?.charAt(0) || '' }}</div>
+            <div class="name">{{ member.name }}</div>
+        </div>
+        <button class="kick" (click)="kick(member)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M17.3994 13L15.9994 11.6L18.0744 9.5L15.9994 7.425L17.3994 6L19.4994 8.1L21.5744 6L22.9994 7.425L20.8994 9.5L22.9994 11.6L21.5744 13L19.4994 10.925L17.3994 13ZM8.99939 12C7.89939 12 6.95772 11.6083 6.17439 10.825C5.39106 10.0417 4.99939 9.1 4.99939 8C4.99939 6.9 5.39106 5.95833 6.17439 5.175C6.95772 4.39167 7.89939 4 8.99939 4C10.0994 4 11.0411 4.39167 11.8244 5.175C12.6077 5.95833 12.9994 6.9 12.9994 8C12.9994 9.1 12.6077 10.0417 11.8244 10.825C11.0411 11.6083 10.0994 12 8.99939 12ZM0.99939 20V17.2C0.99939 16.6333 1.14522 16.1125 1.43689 15.6375C1.72856 15.1625 2.11606 14.8 2.59939 14.55C3.63272 14.0333 4.68272 13.6458 5.74939 13.3875C6.81606 13.1292 7.89939 13 8.99939 13C10.0994 13 11.1827 13.1292 12.2494 13.3875C13.3161 13.6458 14.3661 14.0333 15.3994 14.55C15.8827 14.8 16.2702 15.1625 16.5619 15.6375C16.8536 16.1125 16.9994 16.6333 16.9994 17.2V20H0.99939Z"
+                    fill="" />
+            </svg>
+        </button>
+    </div>

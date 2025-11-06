@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wyujen/livekit-frontend:1.0.8
+    container_name: livekit-frontend
+    ports:
+      - '4200:80'
+    restart: unless-stopped
+
+    environment:
+      - API_URL=http://localhost:3000
+      - LIVEKIT_HOST=wss://test-arscw79f.livekit.cloud
+# version: '3.9'
+
+# services:
+#   frontend:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     image: wyujen/livekit-frontend:1.0.5
+#     container_name: livekit-frontend
+#     ports:
+#       - '4200:80' # 本機 port 4200 映射到容器內 nginx port 80
+#     restart: unless-stopped

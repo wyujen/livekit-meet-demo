@@ -1,0 +1,51 @@
+<!-- <p>chat works!</p>
+<div>
+    <div>
+        <h3>chat room</h3>
+        <div *ngFor="let chatInfo of this.textTrackSDKS.chatTrackListSignal()">
+            <div>
+                <p>{{ chatInfo.senderName }}: {{ chatInfo.text }}</p>
+            </div>
+    
+        </div>
+    
+    </div><br>
+    <input [(ngModel)]="message" placeholder="Enter your message" />
+    <button (click)="sandMessage()">Send</button>
+
+</div>
+<div>
+    <h3>及時譯文</h3>
+
+    <div *ngFor="let chatInfo of this.textTrackSDKS.agentTrackListSignal()">
+        <div>
+            <p>{{ chatInfo.senderName }}: {{ chatInfo.text }}</p>
+        </div>
+
+    </div>
+</div>
+ -->
+
+<div class="chat-container">
+    <div *ngFor="let agentChatInfo of this.textTrackSDKS.agentTrackListSignal()">
+        <div class="chat-info">
+            <div class="user-chat">
+                <div class="name">{{ agentChatInfo.senderName }} </div>
+                <div class="time">{{ agentChatInfo.metadata.timestamp | ampmFormat}}</div>
+            </div>
+            <div class="text">{{ agentChatInfo.translated[userLanguage()] }}</div>
+        </div>
+        
+    </div>
+</div>
+<!-- <div class="chat-input">
+    <input [(ngModel)]="message" placeholder="Enter your message" />
+    <button (click)="sandMessage()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11.2797 18.1673V8.9673L7.67966 12.5673L6.27966 11.1673L12.2797 5.1673L18.2797 11.1673L16.8797 12.5673L13.2797 8.9673V18.1673H11.2797Z" fill=""/>
+        </svg>                                  
+    </button>
+</div> -->
+
+
+
